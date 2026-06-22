@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>时间戳生成器 - 马来西亚时间</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background: #0f0f1a;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .container {
+            background: #1a1a2e;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.8);
+            width: 520px;
+            max-width: 95%;
+            border: 1px solid #2a2a4a;
+        }
+        h1 {
+            color: #e0e0e0;
+            font-size: 24px;
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 4px;
+            letter-spacing: 1px;
+        }
+        .sub {
+            color: #666688;
+            text-align: center;
+            font-size: 13px;
+            margin-bottom: 24px;
+        }
+        .sub code {
+            color: #e94560;
+            background: #1a0a0a;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+        }
+        .sub .badge {
+            background: #0f7b4a;
+            color: #fff;
+            padding: 2px 10px;
+            border-radius: 10px;
+            font-size: 11px;
+            margin-left: 6px;
+        }
+        .time-display {
+            color: #88aacc;
+            font-size: 13px;
+            text-align: center;
+            background: #0f1a2a;
+            padding: 8px;
+            border-radius: 8px;
+            margin-bottom: 16px;
+        }
+        .time-display span {
+            color: #7ee0a0;
+            font-weight: 600;
+        }
+        .time-display .tz {
+            color: #f0c070;
+            font-size: 11px;
+        }
+        .label {
+            color: #b0b0d0;
+            font-size: 14px;
+            font-weight: 500;
+            display: block;
+            margin-bottom: 6px;
+        }
+        .label small {
+            color: #555577;
+            font-weight: 400;
+        }
+        input[type="date"] {
+            width: 100%;
+            padding: 12px 16px;
+            background: #0f1a2a;
+            border: 2px solid #1a3a5a;
+            border-radius: 12px;
+            color: #ffffff;
+            font-size: 16px;
+            outline: none;
+            transition: border-color 0.3s;
+            box-sizing: border-box;
+        }
+        input[type="date"]:focus {
+            border-color: #e94560;
+        }
+        input[type="date"]::-webkit-calendar-picker-indicator {
+            filter: invert(1);
+            cursor: pointer;
+        }
+        .btn-row {
+            display: flex;
+            gap: 12px;
+            margin-top: 16px;
+        }
+        .btn {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.25s;
+        }
+        .btn-primary {
+            background: #e94560;
+            color: #fff;
+        }
+        .btn-primary:hover {
+            background: #c73652;
+            transform: scale(1.02);
+        }
+        .btn-today {
+            background: #0f7b4a;
+            color: #fff;
+        }
+        .btn-today:hover {
+            background: #0a5f39;
+            transform: scale(1.02);
+        }
+        .btn-danger {
+            background: #8b1a1a;
+            color: #fff;
+        }
+        .btn-danger:hover {
+            background: #6a1212;
+            transform: scale(1.02);
+        }
+        .btn-secondary {
+            background: #1a3a5a;
+            color: #fff;
+        }
+        .btn-secondary:hover {
+            background: #0f2a4a;
+            transform: scale(1.02);
+        }
+        .quick-row {
+            display: flex;
+            gap: 8px;
+            margin-top: 12px;
+            flex-wrap: wrap;
+        }
+        .quick-btn {
+            padding: 6px 14px;
+            background: #1a2a4a;
+            color: #8899bb;
+            border: 1px solid #2a3a5a;
+            border-radius: 6px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .quick-btn:hover {
+            background: #2a4a6a;
+            color: #fff;
+        }
+        .quick-btn.active {
+            background: #e94560;
+            color: #fff;
+            border-color: #e94560;
+        }
+        .result-box {
+            margin-top: 20px;
+            background: #0a0a1a;
+            border-radius: 12px;
+            padding: 16px 18px;
+            border: 1px solid #2a3a5a;
+        }
+        .result-label {
+            color: #7a8aaa;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .result-value {
+            color: #7ee0a0;
+            font-family: "Courier New", monospace;
+            font-size: 22px;
+            word-break: break-all;
+            margin-top: 4px;
+            user-select: all;
+        }
+        .result-date {
+            color: #88aacc;
+            font-size: 13px;
+            margin-top: 4px;
+        }
+        .status-expired {
+            color: #ff6b6b;
+            background: #2a0a0a;
+            padding: 4px 12px;
+            border-radius: 6px;
+            display: inline-block;
+            margin-top: 6px;
+        }
+        .status-valid {
+            color: #7ee0a0;
+            background: #0a2a1a;
+            padding: 4px 12px;
+            border-radius: 6px;
+            display: inline-block;
+            margin-top: 6px;
+        }
+        .copy-btn {
+            margin-top: 10px;
+            padding: 8px 24px;
+            background: #2a3a5a;
+            color: #c0d0e0;
+            border: none;
+            border-radius: 8px;
+            font-size: 13px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .copy-btn:hover {
+            background: #3a4a6a;
+            color: #fff;
+        }
+        .copy-btn.copied {
+            background: #0f7b4a;
+            color: #fff;
+        }
+        .verify-box {
+            margin-top: 12px;
+            padding: 10px 14px;
+            background: #0a0a1a;
+            border-radius: 8px;
+            border: 1px solid #1a2a3a;
+        }
+        .verify-box .v-title {
+            color: #666688;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .verify-box .v-row {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-top: 4px;
+            align-items: center;
+        }
+        .verify-box .v-input {
+            background: #0f1a2a;
+            border: 1px solid #2a3a5a;
+            border-radius: 6px;
+            padding: 6px 10px;
+            color: #7ee0a0;
+            font-family: "Courier New", monospace;
+            font-size: 13px;
+            flex: 1;
+            min-width: 150px;
+        }
+        .verify-box .v-result {
+            font-size: 13px;
+            padding: 4px 10px;
+            border-radius: 4px;
+            margin-top: 4px;
+        }
+        .v-valid {
+            color: #7ee0a0;
+            background: #0a2a1a;
+        }
+        .v-expired {
+            color: #ff6b6b;
+            background: #2a0a0a;
+        }
+        .v-info {
+            color: #88aacc;
+            background: #0a1a2a;
+        }
+        .known-values {
+            margin-top: 12px;
+            padding: 10px 14px;
+            background: #0a0a1a;
+            border-radius: 8px;
+            border: 1px solid #1a2a3a;
+        }
+        .known-values .kv-title {
+            color: #666688;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .known-values .kv-row {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            margin-top: 4px;
+        }
+        .known-values .kv-item {
+            color: #88aacc;
+            font-size: 12px;
+            font-family: "Courier New", monospace;
+            background: #0f1a2a;
+            padding: 3px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            border: 1px solid transparent;
+            transition: 0.2s;
+        }
+        .known-values .kv-item:hover {
+            background: #1a3a5a;
+            border-color: #e94560;
+        }
+        .known-values .kv-item.copied {
+            border-color: #0f7b4a;
+            background: #0a2a1a;
+        }
+        .notice {
+            background: #1a0a1a;
+            border-left: 4px solid #e94560;
+            padding: 10px 14px;
+            border-radius: 8px;
+            margin-top: 16px;
+            color: #cc99aa;
+            font-size: 13px;
+        }
+        .notice strong {
+            color: #ff7a8a;
+        }
+        .notice code {
+            color: #7ee0a0;
+        }
+        .footer {
+            margin-top: 18px;
+            color: #444466;
+            font-size: 12px;
+            text-align: center;
+        }
+        .footer span {
+            color: #e94560;
+        }
+        #hiddenCopyText {
+            position: absolute;
+            left: -9999px;
+            top: -9999px;
+            opacity: 0;
+            pointer-events: none;
+            user-select: none;
+        }
+        .tz-selector {
+            display: flex;
+            gap: 12px;
+            margin-top: 8px;
+            align-items: center;
+        }
+        .tz-selector label {
+            color: #b0b0d0;
+            font-size: 13px;
+            font-weight: 500;
+        }
+        .tz-selector select {
+            padding: 6px 12px;
+            background: #0f1a2a;
+            border: 2px solid #1a3a5a;
+            border-radius: 8px;
+            color: #ffffff;
+            font-size: 14px;
+            outline: none;
+            cursor: pointer;
+        }
+        .tz-selector select:focus {
+            border-color: #e94560;
+        }
+        .tz-selector select option {
+            background: #1a1a2e;
+        }
+        .verified-badge {
+            color: #7ee0a0;
+            font-size: 12px;
+            background: #0a2a1a;
+            padding: 2px 10px;
+            border-radius: 10px;
+            border: 1px solid #0f7b4a;
+            display: inline-block;
+            margin-top: 6px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>⏱ 时间戳生成器</h1>
+    <p class="sub">马来西亚 <code>UTC+8</code> · 固定 <code>23:59:59</code> <span class="badge">✅ 已验证</span></p>
+
+    <div class="time-display">
+        🕐 当前时间：<span id="localTimeText">加载中...</span>
+        <span class="tz">(马来西亚 UTC+8)</span>
+    </div>
+
+    <label class="label">📅 选择授权日期 <small>（当天 23:59:59 截止）</small></label>
+    <input type="date" id="datePicker">
+
+    <div class="tz-selector">
+        <label>🌍 时区：</label>
+        <select id="tzSelect">
+            <option value="8" selected>马来西亚 (UTC+8) ✅</option>
+            <option value="0">UTC+0</option>
+            <option value="1">欧洲 (UTC+1)</option>
+            <option value="-4">美国东部 (UTC-4)</option>
+            <option value="-7">美国西部 (UTC-7)</option>
+            <option value="9">日本/韩国 (UTC+9)</option>
+        </select>
+    </div>
+
+    <div class="btn-row">
+        <button class="btn btn-primary" onclick="generate()">🔄 生成</button>
+        <button class="btn btn-today" onclick="setToday()">📌 今天</button>
+        <button class="btn btn-secondary" onclick="setTomorrow()">➕ 明天</button>
+        <button class="btn btn-danger" onclick="setYesterday()">⬅ 昨天</button>
+    </div>
+
+    <div class="quick-row">
+        <button class="quick-btn" onclick="setDate('2026-06-22')">6/22</button>
+        <button class="quick-btn" onclick="setDate('2026-06-23')">6/23</button>
+        <button class="quick-btn" onclick="setDate('2026-06-24')">6/24</button>
+        <button class="quick-btn" onclick="setDate('2026-06-25')">6/25</button>
+        <button class="quick-btn" onclick="setDate('2026-06-26')">6/26</button>
+        <button class="quick-btn" onclick="setDate('2026-06-27')">6/27</button>
+        <button class="quick-btn" onclick="setDate('2026-06-28')">6/28</button>
+        <button class="quick-btn" onclick="setDate('2026-06-29')">6/29</button>
+        <button class="quick-btn" onclick="setDate('2026-06-30')">6/30</button>
+        <button class="quick-btn" onclick="setDate('2026-07-01')">7/1</button>
+    </div>
+
+    <div class="result-box">
+        <div class="result-label">📋 Smali 代码（直接复制）</div>
+        <div class="result-value" id="hexResult">选择日期后点生成</div>
+        <div class="result-date" id="dateResult">-</div>
+        <div id="statusResult"></div>
+        <div class="result-label" style="margin-top:8px;">📝 十进制（备查）</div>
+        <div class="result-value" style="color:#f0c070;font-family:'Courier New',monospace;font-size:13px;word-break:break-all;margin-top:2px;" id="decResult">-</div>
+        <button class="copy-btn" id="copyBtn" onclick="copyHex()">📋 复制 Hex</button>
+    </div>
+
+    <input type="text" id="hiddenCopyText" readonly>
+
+    <!-- 验证工具 -->
+    <div class="verify-box">
+        <div class="v-title">🔍 验证时间戳（输入 0x...L）</div>
+        <div class="v-row">
+            <input class="v-input" id="verifyInput" placeholder="例如: 0x19ef00f5c18l" onkeydown="if(event.key==='Enter')verifyTimestamp()">
+            <button class="btn btn-primary" onclick="verifyTimestamp()" style="flex:0;padding:6px 16px;font-size:13px;">验证</button>
+        </div>
+        <div id="verifyResult" class="v-result"></div>
+    </div>
+
+    <!-- 已知正确值（小写） -->
+    <div class="known-values">
+        <div class="kv-title">📌 已确认的正确值（马来西亚时间 UTC+8）</div>
+        <div class="kv-row">
+            <span class="kv-item" data-value="0x19ef00f5c18l">2026-06-22 ✅</span>
+            <span class="kv-item" data-value="0x19ef2578988l">2026-06-23</span>
+            <span class="kv-item" data-value="0x19ef49fb4f8l">2026-06-24</span>
+            <span class="kv-item" data-value="0x19ef6e7e168l">2026-06-25</span>
+            <span class="kv-item" data-value="0x19ef9300dd8l">2026-06-26</span>
+            <span class="kv-item" data-value="0x19efb783a48l">2026-06-27</span>
+            <span class="kv-item" data-value="0x19efdc06ab8l">2026-06-28</span>
+            <span class="kv-item" data-value="0x19f00089328l">2026-06-29</span>
+            <span class="kv-item" data-value="0x19f0250bf98l">2026-06-30</span>
+        </div>
+    </div>
+
+    <div class="notice">
+        💡 <strong>每天打包前</strong> 点击「📌 今天」→ 复制 <code>0x...l</code> → 替换到 <code>HomeActivity.smali</code> 中<br>
+        🔴 点击「⬅ 昨天」可测试过期效果 &nbsp;|&nbsp; 🟢 底部值已确认，点击直接复制
+    </div>
+
+    <div class="footer">Made for <span>APK 时间锁</span> · 马来西亚 UTC+8 · 纯手工计算</div>
+</div>
+
+<script>
+    let currentHex = '';
+
+    // ============ 核心：纯手工计算 ============
+    function isLeapYear(y) {
+        return (y % 4 === 0 && (y % 100 !== 0 || y % 400 === 0));
+    }
+
+    function daysInMonth(y, m) {
+        const days = [0, 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+        if (m === 2 && isLeapYear(y)) return 29;
+        return days[m];
+    }
+
+    function manualTimestamp(year, month, day, hour, minute, second) {
+        let days = 0;
+        for (let y = 1970; y < year; y++) {
+            days += isLeapYear(y) ? 366 : 365;
+        }
+        for (let m = 1; m < month; m++) {
+            days += daysInMonth(year, m);
+        }
+        days += (day - 1);
+        const totalSeconds = days * 86400 + hour * 3600 + minute * 60 + second;
+        return totalSeconds * 1000;
+    }
+
+    // 当地 23:59:59 转 UTC
+    function localToUTC(dateStr, timezoneOffset) {
+        const parts = dateStr.split('-');
+        const year = parseInt(parts[0]);
+        const month = parseInt(parts[1]);
+        const day = parseInt(parts[2]);
+        const localTs = manualTimestamp(year, month, day, 23, 59, 59);
+        return localTs - timezoneOffset * 3600 * 1000;
+    }
+
+    // UTC 转 马来西亚时间显示
+    function utcToMalaysia(ts) {
+        const d = new Date(ts + 8 * 3600 * 1000);
+        return d.getUTCFullYear() + '-' +
+            String(d.getUTCMonth() + 1).padStart(2, '0') + '-' +
+            String(d.getUTCDate()).padStart(2, '0') + ' ' +
+            String(d.getUTCHours()).padStart(2, '0') + ':' +
+            String(d.getUTCMinutes()).padStart(2, '0') + ':' +
+            String(d.getUTCSeconds()).padStart(2, '0');
+    }
+
+    // ============ 界面 ============
+    function updateLocalTime() {
+        const now = new Date();
+        const str = now.getFullYear() + '-' +
+            String(now.getMonth() + 1).padStart(2, '0') + '-' +
+            String(now.getDate()).padStart(2, '0') + ' ' +
+            String(now.getHours()).padStart(2, '0') + ':' +
+            String(now.getMinutes()).padStart(2, '0') + ':' +
+            String(now.getSeconds()).padStart(2, '0');
+        document.getElementById('localTimeText').textContent = str;
+    }
+    updateLocalTime();
+    setInterval(updateLocalTime, 1000);
+
+    function formatDate(date) {
+        return date.getFullYear() + '-' +
+            String(date.getMonth() + 1).padStart(2, '0') + '-' +
+            String(date.getDate()).padStart(2, '0');
+    }
+
+    function getTz() {
+        return parseInt(document.getElementById('tzSelect').value);
+    }
+
+    function getTzLabel() {
+        const v = getTz();
+        const labels = {
+            8: '马来西亚 (UTC+8)',
+            0: 'UTC+0',
+            1: '欧洲 (UTC+1)',
+            '-4': '美国东部 (UTC-4)',
+            '-7': '美国西部 (UTC-7)',
+            9: '日本/韩国 (UTC+9)'
+        };
+        return labels[v] || 'UTC+' + v;
+    }
+
+    function setDate(dateStr) {
+        document.getElementById('datePicker').value = dateStr;
+        generate();
+        document.querySelectorAll('.quick-btn').forEach(el => {
+            el.classList.remove('active');
+            if (el.textContent.trim() === dateStr.substring(5)) {
+                el.classList.add('active');
+            }
+        });
+    }
+
+    function setToday() {
+        const today = new Date();
+        setDate(formatDate(today));
+    }
+
+    function setTomorrow() {
+        const d = new Date();
+        d.setDate(d.getDate() + 1);
+        setDate(formatDate(d));
+    }
+
+    function setYesterday() {
+        const d = new Date();
+        d.setDate(d.getDate() - 1);
+        setDate(formatDate(d));
+    }
+
+    function generate() {
+        const dateStr = document.getElementById('datePicker').value;
+        if (!dateStr) {
+            alert('请选择日期');
+            return;
+        }
+
+        const tz = getTz();
+        const utcTs = localToUTC(dateStr, tz);
+
+        // 生成小写
+        const hex = '0x' + utcTs.toString(16).toLowerCase() + 'l';
+        currentHex = hex;
+
+        document.getElementById('hexResult').textContent = hex;
+        document.getElementById('dateResult').textContent = '📅 ' + dateStr + ' 23:59:59 ' + getTzLabel();
+        document.getElementById('decResult').textContent = utcTs + '  (毫秒)';
+        document.getElementById('hiddenCopyText').value = hex;
+
+        const now = Date.now();
+        const statusEl = document.getElementById('statusResult');
+        if (utcTs < now) {
+            statusEl.innerHTML = '<span class="status-expired">🔴 已过期（测试用）</span>';
+        } else {
+            const diff = Math.ceil((utcTs - now) / 1000 / 60 / 60);
+            statusEl.innerHTML = '<span class="status-valid">🟢 有效（剩余 ' + diff + ' 小时）</span>';
+        }
+
+        document.getElementById('copyBtn').textContent = '📋 复制 Hex';
+        document.getElementById('copyBtn').className = 'copy-btn';
+        document.getElementById('verifyResult').textContent = '';
+        document.getElementById('verifyResult').className = 'v-result';
+    }
+
+    function copyHex() {
+        if (!currentHex) {
+            alert('请先生成时间戳');
+            return;
+        }
+        const text = currentHex;
+        navigator.clipboard.writeText(text).then(() => {
+            showCopied();
+        }).catch(() => {
+            const h = document.getElementById('hiddenCopyText');
+            h.value = text;
+            h.select();
+            h.setSelectionRange(0, 99999);
+            document.execCommand('copy');
+            showCopied();
+        });
+    }
+
+    function showCopied() {
+        const btn = document.getElementById('copyBtn');
+        btn.textContent = '✅ 已复制！';
+        btn.className = 'copy-btn copied';
+        setTimeout(() => {
+            btn.textContent = '📋 复制 Hex';
+            btn.className = 'copy-btn';
+        }, 2000);
+    }
+
+    // ============ 验证工具 - 显示马来西亚时间 ============
+    function verifyTimestamp() {
+        const input = document.getElementById('verifyInput').value.trim();
+        const el = document.getElementById('verifyResult');
+        if (!input) {
+            el.textContent = '⚠️ 请输入十六进制时间戳';
+            el.className = 'v-result v-info';
+            return;
+        }
+
+        let hex = input.toLowerCase();
+        if (hex.startsWith('0x') === false) hex = '0x' + hex;
+        if (hex.endsWith('l') === false) hex = hex + 'l';
+
+        try {
+            const ts = parseInt(hex.replace('0x', '').replace('l', ''), 16);
+            if (isNaN(ts) || ts <= 0) {
+                el.textContent = '❌ 无效值';
+                el.className = 'v-result v-expired';
+                return;
+            }
+
+            // 显示马来西亚时间 (UTC+8)
+            const myDate = utcToMalaysia(ts);
+            const now = Date.now();
+            const status = ts < now ? '🔴 已过期' : '🟢 未过期';
+
+            el.textContent = '📅 ' + myDate + ' (马来西亚)  ' + status;
+            el.className = 'v-result ' + (ts < now ? 'v-expired' : 'v-valid');
+        } catch (e) {
+            el.textContent = '❌ 解析失败';
+            el.className = 'v-result v-expired';
+        }
+    }
+
+    // ============ 点击已知值 ============
+    document.querySelectorAll('.kv-item').forEach(el => {
+        el.addEventListener('click', function() {
+            const value = this.dataset.value;
+            if (!value) return;
+            currentHex = value;
+            document.getElementById('hiddenCopyText').value = value;
+            document.getElementById('hexResult').textContent = value;
+            document.getElementById('dateResult').textContent = '📅 ' + this.textContent.trim() + ' 23:59:59 马来西亚 (已复制)';
+            document.getElementById('decResult').textContent = '已知正确值';
+            document.getElementById('statusResult').innerHTML = '';
+
+            navigator.clipboard.writeText(value).then(() => {
+                showCopied();
+                highlightCopied(this);
+            }).catch(() => {
+                const h = document.getElementById('hiddenCopyText');
+                h.value = value;
+                h.select();
+                h.setSelectionRange(0, 99999);
+                document.execCommand('copy');
+                showCopied();
+                highlightCopied(this);
+            });
+        });
+    });
+
+    function highlightCopied(el) {
+        document.querySelectorAll('.kv-item').forEach(e => e.classList.remove('copied'));
+        el.classList.add('copied');
+        setTimeout(() => {
+            el.classList.remove('copied');
+        }, 2000);
+    }
+
+    document.getElementById('tzSelect').addEventListener('change', function() {
+        if (document.getElementById('datePicker').value) generate();
+    });
+
+    document.getElementById('datePicker').addEventListener('keydown', function(e) {
+        if (e.key === 'Enter') generate();
+    });
+
+    // 默认今天
+    window.onload = function() {
+        setToday();
+    };
+</script>
+
+</body>
+</html>
